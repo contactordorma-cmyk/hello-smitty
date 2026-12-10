@@ -3203,4 +3203,21 @@ window.addEventListener('load', () => { try { Game.init(); } catch (e) { console
 </script>
 
 
+<script>
+/* iPhone sound fix: play through the silent switch, and wake the audio back up after taps or app switching */
+(function () {
+  function setSession() { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { } }
+  setSession();
+  function unlock() {
+    setSession();
+    if (typeof SFX === 'undefined') return;
+    if (!SFX.ctx) { try { SFX.init(); } catch (e) { return; } }
+    var c = SFX.ctx; if (!c) return;
+    if (c.state !== 'running') { try { c.resume(); } catch (e) { } }
+    try { var b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0); } catch (e) { }
+  }
+  ['touchend', 'click', 'keydown'].forEach(function (t) { document.addEventListener(t, unlock, true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && typeof SFX !== 'undefined' && SFX.ctx && SFX.ctx.state !== 'running') { try { SFX.ctx.resume(); } catch (e) { } } });
+})();
+</script>
 </body></html>
